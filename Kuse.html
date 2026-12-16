@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>考前速記 · 營地作業 7 題</title>
+<style>
+  :root{
+    --bg:#f6f2ea; --paper:#fffdf8; --ink:#1b1714; --muted:#6d635a;
+    --line:#e5dccd; --accent:#c2410c; --accent-soft:#fdece4;
+    --teal:#0f766e; --teal-soft:#e3f3f0; --gold:#b08631;
+    --shadow:0 1px 2px rgba(28,20,12,.06), 0 8px 24px -12px rgba(28,20,12,.18);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei","Segoe UI",sans-serif;
+    line-height:1.65; font-size:16px;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:64px;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 18px}
+
+  /* ---------- header ---------- */
+  header{padding:34px 0 18px}
+  .kicker{font-size:12px;letter-spacing:.18em;color:var(--accent);font-weight:700;text-transform:uppercase;margin-bottom:10px}
+  h1{margin:0 0 8px;font-size:26px;line-height:1.35;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:13.5px;margin:0}
+  .meter{margin-top:18px;background:var(--line);height:6px;border-radius:99px;overflow:hidden}
+  .meter > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--gold));transition:width .35s ease}
+  .meter-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:8px}
+
+  /* ---------- tabs ---------- */
+  .tabs{
+    position:sticky; top:0; z-index:20; margin:12px -18px 26px; padding:9px 18px;
+    background:rgba(246,242,234,.88); backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+    display:flex; gap:7px; overflow-x:auto; scrollbar-width:none;
+  }
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{
+    flex:0 0 auto; border:1px solid var(--line); background:var(--paper); color:var(--muted);
+    font:inherit; font-size:13px; font-weight:600; padding:7px 13px; border-radius:99px; cursor:pointer;
+    transition:.18s;
+  }
+  .tab[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .panel{display:none; animation:fade .25s ease}
+  .panel.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  h2{font-size:13px;letter-spacing:.14em;font-weight:800;color:var(--accent);text-transform:uppercase;margin:34px 0 12px}
+  h2:first-child{margin-top:0}
+
+  /* ---------- mnemonic ---------- */
+  .core{
+    background:var(--paper); border:1px solid var(--line); border-radius:18px;
+    padding:22px 20px 18px; box-shadow:var(--shadow); position:relative; overflow:hidden;
+  }
+  .core::before{content:"";position:absolute;inset:0 auto 0 0;width:5px;background:linear-gradient(180deg,var(--accent),var(--gold))}
+  .core .lbl{font-size:11px;letter-spacing:.2em;color:var(--muted);font-weight:700;margin-bottom:6px}
+  .core .line{font-size:20px;font-weight:800;line-height:1.5;letter-spacing:-.01em}
+  .core .line em{font-style:normal;color:var(--accent);background:var(--accent-soft);padding:1px 6px;border-radius:5px}
+  .core .line .t{color:var(--teal);background:var(--teal-soft)}
+  .core .note{font-size:13px;color:var(--muted);margin-top:10px}
+  .chain{display:flex;flex-direction:column;gap:5px;margin-top:2px}
+  .chain .r{display:flex;align-items:baseline;gap:7px;font-size:19px;font-weight:800;line-height:1.45;letter-spacing:-.01em}
+  .chain .r .arw{font-size:14px;color:var(--gold);font-weight:700}
+  @media(max-width:560px){.chain .r{font-size:18px}}
+
+  /* ---------- cards ---------- */
+  .card{
+    background:var(--paper); border:1px solid var(--line); border-radius:16px;
+    padding:16px 17px; margin-bottom:12px; box-shadow:var(--shadow);
+  }
+  .qhead{display:flex;gap:11px;align-items:flex-start}
+  .num{
+    flex:0 0 auto; width:28px;height:28px;border-radius:9px;background:var(--ink);color:#fff;
+    font-size:13px;font-weight:800;display:grid;place-items:center;margin-top:1px
+  }
+  .qtxt{font-weight:750;font-size:15.5px;line-height:1.5;flex:1}
+  .stage{font-size:11px;color:var(--gold);font-weight:800;display:block;margin-bottom:2px;letter-spacing:.06em}
+
+  .answer{
+    display:none; margin-top:14px; padding-top:14px; border-top:1px dashed var(--line);
+    font-size:14.5px;
+  }
+  .card.open .answer{display:block; animation:fade .22s ease}
+  .answer ul{margin:8px 0 0;padding-left:0;list-style:none}
+  .answer li{position:relative;padding-left:20px;margin:7px 0}
+  .answer li::before{content:"";position:absolute;left:4px;top:.62em;width:6px;height:6px;border-radius:2px;background:var(--accent);opacity:.55}
+  .answer li.cond::before{background:var(--teal)}
+  .answer b{font-weight:750}
+  .tag99{display:inline-block;background:var(--teal-soft);color:var(--teal);font-weight:800;font-size:12px;padding:1px 6px;border-radius:5px;letter-spacing:.02em}
+  .tag96{display:inline-block;background:var(--accent-soft);color:var(--accent);font-weight:800;font-size:12px;padding:1px 6px;border-radius:5px;letter-spacing:.02em}
+
+  .ctl{display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap}
+  .btn{
+    font:inherit;font-size:13px;font-weight:700;border-radius:10px;padding:8px 14px;cursor:pointer;
+    border:1px solid var(--line); background:#fff; color:var(--muted); transition:.16s
+  }
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
+  .btn.ghost.on{background:var(--teal-soft);border-color:#bcdcd6;color:var(--teal)}
+  .btn.ghost.bad.on{background:var(--accent-soft);border-color:#f3cdbb;color:var(--accent)}
+  .state{font-size:11px;color:var(--muted);margin-left:auto}
+
+  /* ---------- flow ---------- */
+  .flow{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+  .flow h3{margin:0 0 4px;font-size:15.5px}
+  .flow .cap{font-size:12.5px;color:var(--muted);margin-bottom:14px}
+  .step{display:flex;gap:12px;position:relative;padding-bottom:14px}
+  .step:last-child{padding-bottom:0}
+  .step .dot{
+    flex:0 0 auto;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);
+    font-size:12px;font-weight:800;display:grid;place-items:center;background:#fff;z-index:1
+  }
+  .step:not(:last-child) .dot::after{content:"";position:absolute;left:11.5px;top:24px;bottom:-2px;width:1px;background:var(--line)}
+  .step .body{font-size:14px;padding-top:1px}
+  .step .body b{font-weight:750}
+  .step .body small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+
+  .branches{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:520px){.branches{grid-template-columns:1fr}}
+  .br{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 13px}
+  .br .cause{font-size:12px;color:var(--muted);font-weight:700;letter-spacing:.03em}
+  .br .act{font-size:14.5px;font-weight:800;margin-top:3px}
+  .br .arrow{font-size:11px;color:var(--accent);margin-top:2px}
+
+  /* ---------- table ---------- */
+  table{width:100%;border-collapse:collapse;font-size:13.5px;background:var(--paper);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+  th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:#faf5ec;font-weight:800}
+  tr:last-child td{border-bottom:0}
+  td.k{font-weight:800;white-space:nowrap;color:var(--accent)}
+
+  /* ---------- quiz ---------- */
+  .quizcard{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:12px;box-shadow:var(--shadow)}
+  .quizcard .qn{font-size:11px;color:var(--muted);font-weight:800;letter-spacing:.1em;margin-bottom:6px}
+  .quizcard .qq{font-weight:750;font-size:15px;margin-bottom:12px;line-height:1.55}
+  .opt{
+    display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;font:inherit;font-size:14px;
+    background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px 13px;margin-bottom:8px;cursor:pointer;transition:.15s;color:var(--ink)
+  }
+  .opt .b{flex:0 0 auto;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--muted)}
+  .opt.right{border-color:#9ed2c7;background:var(--teal-soft)}
+  .opt.right .b{border-color:var(--teal);background:var(--teal);color:#fff}
+  .opt.wrong{border-color:#f0c3ae;background:var(--accent-soft)}
+  .opt.wrong .b{border-color:var(--accent);background:var(--accent);color:#fff}
+  .opt:disabled{cursor:default}
+  .why{display:none;font-size:13px;color:var(--muted);border-left:2px solid var(--gold);padding-left:11px;margin-top:6px}
+  .why.on{display:block}
+  .score{background:var(--ink);color:#fff;border-radius:14px;padding:16px 18px;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;font-size:14px}
+  .score b{font-size:22px}
+
+  /* ---------- flash ---------- */
+  .fc-wrap{perspective:1200px;margin-bottom:14px}
+  .fc{
+    position:relative;width:100%;min-height:230px;cursor:pointer;
+    transform-style:preserve-3d;transition:transform .5s cubic-bezier(.22,.9,.24,1);
+  }
+  .fc.flip{transform:rotateY(180deg)}
+  .fc .face{
+    position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+    background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:24px;
+    display:flex;flex-direction:column;justify-content:center;box-shadow:var(--shadow);
+  }
+  .fc .front{background:linear-gradient(160deg,#fffdf8,#f9f1e4)}
+  .fc .front .tag{font-size:10.5px;letter-spacing:.16em;color:var(--gold);font-weight:800;margin-bottom:10px}
+  .fc .front .t{font-size:18px;font-weight:800;line-height:1.5}
+  .fc .front .hint{font-size:12px;color:var(--muted);margin-top:14px}
+  .fc .back{transform:rotateY(180deg);font-size:14px;justify-content:flex-start;overflow:auto}
+  .fc .back .t{font-size:12px;color:var(--muted);margin-bottom:10px;font-weight:700}
+  .fc .back ul{margin:0;padding-left:0;list-style:none}
+  .fc .back li{position:relative;padding-left:18px;margin:6px 0}
+  .fc .back li::before{content:"";position:absolute;left:3px;top:.6em;width:5px;height:5px;border-radius:50%;background:var(--accent);opacity:.5}
+  .fcbar{display:flex;gap:8px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  .fcbar .idx{font-size:12px;color:var(--muted);margin:0 auto}
+
+  .checklist{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:6px 4px;box-shadow:var(--shadow)}
+  .ck{display:flex;gap:11px;align-items:center;padding:11px 12px;font-size:14px;cursor:pointer;border-radius:11px}
+  .ck:hover{background:#faf5ec}
+  .ck input{appearance:none;width:19px;height:19px;border:1.5px solid var(--line);border-radius:6px;flex:0 0 auto;position:relative;cursor:pointer}
+  .ck input:checked{background:var(--teal);border-color:var(--teal)}
+  .ck input:checked::after{content:"";position:absolute;left:5px;top:2px;width:6px;height:10px;border:2px solid #fff;border-right:0;border-top:0;transform:rotate(-45deg)}
+  .ck input:checked + span{text-decoration:line-through;color:var(--muted)}
+
+  .warn{background:var(--accent-soft);border:1px solid #f3cdbb;border-radius:14px;padding:14px 16px;font-size:13.5px;margin-top:14px}
+  .warn b{color:var(--accent)}
+  footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted);line-height:1.8}
+  .printbtn{position:fixed;right:16px;bottom:16px;z-index:30;box-shadow:0 6px 18px -6px rgba(28,20,12,.4)}
+  @media(max-width:560px){
+    .core .line{font-size:17px}
+    .skel th:nth-child(3), .skel td:nth-child(3){display:none}
+    .skel th:nth-child(1), .skel td:nth-child(1){width:36px}
+  }
+  @media print{
+    .tabs,button{display:none !important}
+    body{background:#fff;padding:0}
+    .wrap{max-width:none;padding:0 6mm}
+    .panel{display:block !important}
+    .card,.core,.flow,table{box-shadow:none}
+    .answer{display:block !important}
+    .card{break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">Exam Cram · 明日考試</div>
+    <h1>營地作業 7 題<br>考前速記</h1>
+    <p class="sub">先背一句總綱，再用自測把 7 題逼出來。全部內容依你的題庫原文整理。</p>
+    <div class="meter"><i id="bar"></i></div>
+    <div class="meter-row"><span>熟練進度</span><span id="pct">0 / 7</span></div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-p="p1">① 速記</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="p2">② 七題自測</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="p3">③ 流程圖</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="p4">④ 選擇測驗</button>
+    <button class="tab" role="tab" aria-selected="false" data-p="p5">⑤ 閃卡</button>
+  </nav>
+
+  <!-- ============ P1 速記 ============ -->
+  <section class="panel on" id="p1">
+    <h2>一句話總綱</h2>
+    <div class="core">
+      <div class="lbl">CORE RULE · 幾乎每題都用到</div>
+      <div class="chain">
+        <div class="r"><em>先查貨態</em></div>
+        <div class="r"><span class="arw">→</span> 有 <em>99</em> 做 99</div>
+        <div class="r"><span class="arw">→</span> 沒有 99 做 <em>96</em></div>
+      </div>
+      <div class="note">99 ＝ 退貨單　·　96 ＝ 破損／作廢處理。<span class="t">記法：99 先、96 後。</span></div>
+    </div>
+
+    <h2>7 題答案骨架（各一句）</h2>
+    <table class="skel">
+      <tr><th style="width:52px">題</th><th>一句話答案</th><th style="width:84px">關鍵字</th></tr>
+      <tr><td class="k">1</td><td>停止出貨＝<b>查貨態</b>：系統自動重複出貨→先抵達營地再 PDA 登記退貨；配送中斷→有 99 做 99、沒 99 做 96</td><td>查貨態</td></tr>
+      <tr><td class="k">2</td><td>司機拿退貨給你：<b>有 99 做 99</b>；沒有就查貨態；三次未交付→司機 PDA 做未交付→請 <b>CL 印 99</b>；都沒有→請 <b>CI 查</b></td><td>CL 印／CI 查</td></tr>
+      <tr><td class="k">3</td><td>錯區：讓 <b>CI</b> 知道貨從哪裡來，再請司機配送；貨態為<b>抵達營地</b>或<b>未交付</b>都可再配送</td><td>找來源</td></tr>
+      <tr><td class="k">4</td><td>破損：查貨態→配送中改<b>抵達營地</b>→登記退貨→<b>拍 3 張</b>（第 3 張拍破損位置）→判斷破在哪段</td><td>3 張照</td></tr>
+      <tr><td class="k">5</td><td>面單無法掃描四分流：營地錯誤→改營地；面單毀損→重印；配送中斷→查退貨單號走標準退貨；配送完成→重複出貨</td><td>四分流</td></tr>
+      <tr><td class="k">6</td><td>FA 整日：各營地退貨處理＋分類打板／籠車歸位／灰箱多的打板／下午碼頭回收／每日 5 張表／上午可送的貨即時轉司機</td><td>板複未油R</td></tr>
+      <tr><td class="k">7</td><td>重新包裝：內容物無污損→印新面單→重包→重新出貨→填重新出貨表單；內容物破損→<b>直接做 96</b></td><td>無損重出</td></tr>
+    </table>
+
+    <h2>考前 5 分鐘只背這 5 條</h2>
+    <div class="core" style="padding:18px 20px">
+      <div class="line" style="font-size:16px;line-height:1.9">
+        ① 開頭永遠是「<em>查貨態</em>」<br>
+        ② 有 99 做 99，沒 99 做 96<br>
+        ③ 面單四分流：<span class="t">改營地 / 印面單 / 退貨流程 / 重複出貨</span><br>
+        ④ 破損四步：查 → 改（抵達營地）→ 登（退貨）→ 拍 3 張（第 3 張破損位置）<br>
+        ⑤ 每日 5 張表：<span class="t">板・複・未・油・R</span>（棧板量／重複出貨／已回收未繳回／油量／Return R/T Tracking）
+      </div>
+    </div>
+
+    <h2>角色與代碼（依題目情境整理）</h2>
+    <table>
+      <tr><th style="width:78px">代碼</th><th>在題目裡的角色</th></tr>
+      <tr><td class="k">99</td><td>退貨單。多數流程「有 99 就先做 99」</td></tr>
+      <tr><td class="k">96</td><td>破損／作廢處理。沒有 99 時走這條</td></tr>
+      <tr><td class="k">CL</td><td>印 99 單號；另有 CL 待辦事項要跟</td></tr>
+      <tr><td class="k">CI</td><td>追貨的來源（錯區從哪來）、查不到時最後求助的對象</td></tr>
+      <tr><td class="k">FA</td><td>營地整日作業：退貨、打板、籠車、灰箱、每日 5 張表</td></tr>
+      <tr><td class="k">PDA</td><td>司機端操作：登記退貨、做「未交付」</td></tr>
+      <tr><td class="k">貨態</td><td>配送中 / 抵達營地 / 未交付 / 配送完成 — 幾乎所有判斷都從這裡起</td></tr>
+    </table>
+
+    <div style="text-align:right;margin-top:18px"><button class="btn" onclick="window.print()">列印／存成 PDF</button></div>
+
+    <div class="warn">
+      <b>答題小技巧：</b>這 7 題幾乎都是「先查貨態 → 看狀態分支 → 選動作」。
+      只要把 <b>貨態名稱</b>（配送中／抵達營地／未交付／配送完成）背牢，答題時照順序講，就不會漏步驟。
+    </div>
+  </section>
+
+  <!-- ============ P2 七題自測 ============ -->
+  <section class="panel" id="p2">
+    <h2>先自己想 10 秒，再點開答案</h2>
+    <div id="cards"></div>
+  </section>
+
+  <!-- ============ P3 流程圖 ============ -->
+  <section class="panel" id="p3">
+    <h2>破損流程（Q4）</h2>
+    <div class="flow">
+      <h3>五步，順序不能亂</h3>
+      <div class="cap">起點是「貨件配送中」，關鍵是第 2 步要先把貨態改掉</div>
+      <div class="step"><div class="dot">1</div><div class="body"><b>查貨態</b><small>先確認這件貨現在在哪個狀態</small></div></div>
+      <div class="step"><div class="dot">2</div><div class="body"><b>貨件配送中 → 改「抵達營地」</b><small>貨還沒回營地就不能登記退貨，先改狀態</small></div></div>
+      <div class="step"><div class="dot">3</div><div class="body"><b>做登記退貨</b><small>登記後才進入退貨流程</small></div></div>
+      <div class="step"><div class="dot">4</div><div class="body"><b>拍 3 張照片</b><small>第 3 張一定要有「破損位置」，這是舉證重點</small></div></div>
+      <div class="step"><div class="dot">5</div><div class="body"><b>判斷在哪一段破掉</b><small>幹線與樞紐／上岸與露營／運費 — 對應責任歸屬</small></div></div>
+    </div>
+
+    <h2>面單無法掃描（Q5）四分流</h2>
+    <div class="flow">
+      <h3>先問「為什麼掃不到」，再選動作</h3>
+      <div class="cap">四種原因 → 四種處理，別把「配送完成」誤當「配送中斷」</div>
+      <div class="branches">
+        <div class="br"><div class="cause">營地錯誤（貨被錯的人帶出去）</div><div class="arrow">→</div><div class="act">幫忙更改營地</div></div>
+        <div class="br"><div class="cause">面單毀損</div><div class="arrow">→</div><div class="act">重印面單</div></div>
+        <div class="br"><div class="cause">配送中斷</div><div class="arrow">→</div><div class="act">查詢退貨單號，做標準退貨流程</div></div>
+        <div class="br"><div class="cause">配送完成</div><div class="arrow">→</div><div class="act">重複出貨</div></div>
+      </div>
+      <div class="warn" style="margin-top:14px"><b>記法：</b>錯→改、毀→印、斷→退、完→出。（四句各兩個字）</div>
+    </div>
+
+    <h2>停止出貨（Q1）決策</h2>
+    <div class="flow">
+      <h3>查貨態之後，只有兩條路</h3>
+      <div class="cap">重點：重複出貨的貨「不能馬上退」，要先回營地</div>
+      <div class="branches">
+        <div class="br"><div class="cause">系統直接自動重複出貨</div><div class="arrow">→</div><div class="act">先抵達營地，再做 PDA 登記退貨</div></div>
+        <div class="br"><div class="cause">配送中斷</div><div class="arrow">→</div><div class="act">有 99 做 99，沒有 99 做 96</div></div>
+      </div>
+    </div>
+
+    <h2>司機拿退貨給你（Q2）決策</h2>
+    <div class="flow">
+      <h3>一路往下問，問到有人接手為止</h3>
+      <div class="cap">每往下走一步，就是換一個責任人</div>
+      <div class="step"><div class="dot">1</div><div class="body"><b>有 99？</b><small>有 → 直接做 99</small></div></div>
+      <div class="step"><div class="dot">2</div><div class="body"><b>沒有 99 → 查貨態</b><small>看這件貨到底在哪</small></div></div>
+      <div class="step"><div class="dot">3</div><div class="body"><b>三次未交付 → 司機 PDA 做「未交付」→ 請 CL 印 99 單號</b><small>「三次未交付」是請 CL 印單的前提，別漏</small></div></div>
+      <div class="step"><div class="dot">4</div><div class="body"><b>都沒有 → 請 CI 查</b><small>CI 是最後一道</small></div></div>
+    </div>
+
+    <h2>錯區（Q3）處理</h2>
+    <div class="flow">
+      <h3>兩件事：找來源、再配送</h3>
+      <div class="step"><div class="dot">1</div><div class="body"><b>讓 CI 知道這個貨從哪裡來</b><small>先釐清是哪個營地的貨跑錯</small></div></div>
+      <div class="step"><div class="dot">2</div><div class="body"><b>再請司機配送</b><small>可再配送的貨態只有兩種：抵達營地、未交付</small></div></div>
+    </div>
+
+    <h2>FA 整日節奏（Q6）</h2>
+    <div class="flow">
+      <h3>上午 vs 下午</h3>
+      <div class="cap">上午多做「送得出去」的判斷，下午多做「回收」</div>
+      <div class="step"><div class="dot">A</div><div class="body"><b>各營地退貨處理</b><small>全日的主線工作</small></div></div>
+      <div class="step"><div class="dot">B</div><div class="body"><b>上午：留意貨態，可送出的貨即時轉交司機配送</b><small>不要壓貨，能送就轉</small></div></div>
+      <div class="step"><div class="dot">C</div><div class="body"><b>分類打板、籠車歸位，灰箱數量多的要打板</b><small>「灰箱多」＝要打板的訊號</small></div></div>
+      <div class="step"><div class="dot">D</div><div class="body"><b>下午：碼頭區籠車回收</b><small>時間點是下午，別跟上午搞反</small></div></div>
+      <div class="step"><div class="dot">E</div><div class="body"><b>填寫每日 5 張表</b><small>棧板數量／重複出貨／已回收未繳回／油量統計／Return R/T Tracking</small></div></div>
+      <div class="step"><div class="dot">F</div><div class="body"><b>CL 待辦事項</b><small>當日收尾要清的清單</small></div></div>
+    </div>
+
+    <h2>每日 5 張表（一定要背滿 5 個）</h2>
+    <div class="checklist" id="daily5">
+      <label class="ck"><input type="checkbox"><span>棧板數量</span></label>
+      <label class="ck"><input type="checkbox"><span>重複出貨</span></label>
+      <label class="ck"><input type="checkbox"><span>已回收未繳回</span></label>
+      <label class="ck"><input type="checkbox"><span>油量統計</span></label>
+      <label class="ck"><input type="checkbox"><span>Return R/T Tracking</span></label>
+    </div>
+    <div class="warn"><b>記法：</b>板・複・未・油・R — 唸成「板複未油 R」，五個手指頭數一遍就不會少。</div>
+
+    <h2>重新包裝（Q7）</h2>
+    <div class="flow">
+      <h3>先檢查內容物，再決定走哪條</h3>
+      <div class="branches">
+        <div class="br"><div class="cause">內容物<b>無污損</b></div><div class="arrow">→</div><div class="act">印新面單 → 重新包裝 → 重新出貨 → 填「重新出貨表單」</div></div>
+        <div class="br"><div class="cause">內容物<b>有破損</b></div><div class="arrow">→</div><div class="act">直接做 96</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ P4 測驗 ============ -->
+  <section class="panel" id="p4">
+    <h2>10 題快問快答</h2>
+    <div class="score"><span>答對 <span id="sc">0</span> / 10</span><b id="scb">—</b></div>
+    <div id="quiz"></div>
+  </section>
+
+  <!-- ============ P5 閃卡 ============ -->
+  <section class="panel" id="p5">
+    <h2>閃卡（點卡片翻面）</h2>
+    <div class="fc-wrap"><div class="fc" id="fc">
+      <div class="face front"><div class="tag" id="fctag">Q1</div><div class="t" id="fcq">題目</div><div class="hint">想好答案再點一下 →</div></div>
+      <div class="face back"><div class="t">答案</div><ul id="fca"></ul></div>
+    </div></div>
+    <div class="fcbar">
+      <button class="btn" id="prev">← 上一張</button>
+      <span class="idx" id="fidx">1 / 7</span>
+      <button class="btn primary" id="next">下一張 →</button>
+    </div>
+    <div class="fcbar">
+      <button class="btn ghost" id="mark">這張不熟</button>
+      <button class="btn ghost" id="onlyhard" style="margin-left:auto">只練不熟的</button>
+    </div>
+    <div class="warn" style="margin-top:16px"><b>用法：</b>看到題目先出聲講一遍，再翻面比對。只出聲講過一次，考場才寫得出來。</div>
+  </section>
+
+  <footer>
+    內容依你提供的題庫原文整理；「記憶鉤子／記法」為協助記憶所加，非原文。<br>
+    考前最後一遍：①速記 → ②七題自測（不會的標紅）→ ⑤閃卡只練不熟的。
+  </footer>
+</div>
+
+
+<script>
+/* ---------------- data ---------------- */
+const QS = [
+  {n:1, stage:"停止出貨", q:"停止出貨要怎麼確認、需要做什麼？",
+   a:[["",'<b>查貨態</b>（所有情況的第一步）'],
+      ["",'若為「系統直接自動重複出貨」→ <b>先抵達營地</b>，再做 <b>PDA 登記退貨</b>'],
+      ["",'若為「配送中斷」→ 有 <span class="tag99">99</span> 做 99；沒有 99 → 做 <span class="tag96">96</span>']],
+   key:"重複出貨的貨不能直接退，一定先回營地"},
+  {n:2, stage:"退貨處理", q:"司機拿退貨給你，你要怎麼處理？",
+   a:[["",'有 <span class="tag99">99</span> → <b>做 99</b>'],
+      ["",'沒有 99 → <b>查貨態</b>'],
+      ["",'若「三次未交付」→ 讓司機在 <b>PDA 做「未交付」</b>操作，再請 <b>CL 印 99 單號</b>'],
+      ["",'都沒有 → 請 <b>CI 查</b>']],
+   key:"「三次未交付」是請 CL 印單的前提"},
+  {n:3, stage:"錯區", q:"錯區要怎麼處理？",
+   a:[["",'讓 <b>CI 知道這個貨從哪裡來</b>（先釐清來源）'],
+      ["",'再請 <b>司機配送</b>'],
+      ["",'查貨態：<b>抵達營地</b>、<b>未交付</b> 這兩種狀態都可以再配送']],
+   key:"可再配送只有兩種貨態：抵達營地 / 未交付"},
+  {n:4, stage:"破損", q:"破損流程怎麼走？",
+   a:[["",'<b>查貨態</b>'],
+      ["",'貨件「配送中」→ 先改為 <b>抵達營地</b>'],
+      ["",'<b>做登記退貨</b>'],
+      ["",'<b>拍 3 張照片</b>，第 3 張一定要有 <b>破損位置</b>'],
+      ["",'判斷貨在哪一段破掉：<b>幹線與樞紐／上岸與露營／運費</b>']],
+   key:"3 張照，第 3 張拍破損位置"},
+  {n:5, stage:"面單", q:"司機帶出去面單無法掃描，怎麼處理？",
+   a:[["",'<b>營地錯誤</b>（貨被錯的人帶出去）→ 幫忙<b>更改營地</b>'],
+      ["",'<b>面單毀損</b> → <b>重印面單</b>'],
+      ["",'<b>配送中斷</b> → 查詢退貨單號，做標準退貨流程'],
+      ["",'<b>配送完成</b> → 重複出貨']],
+   key:"錯→改、毀→印、斷→退、完→出"},
+  {n:6, stage:"FA 日常", q:"FA 整日工作流程有哪些？",
+   a:[["",'各營地<b>退貨處理</b>'],
+      ["",'<b>上午</b>留意貨態，可送出的貨<b>即時轉交</b>讓司機配送'],
+      ["",'找<b>分類打板</b>、<b>籠車歸位</b>；<b>灰箱數量多的要打板</b>'],
+      ["",'<b>下午</b>碼頭區<b>籠車回收</b>'],
+      ["",'填寫<b>每日 5 張表</b>：棧板數量／重複出貨／已回收未繳回／油量統計／Return R/T Tracking'],
+      ["",'<b>CL 待辦事項</b>']],
+   key:"板・複・未・油・R；上午轉貨、下午回收"},
+  {n:7, stage:"重新包裝", q:"重新包裝怎麼做？",
+   a:[["",'檢查內容物<b>無污損</b> → 直接<b>印新面單</b> → <b>重新包裝</b> → <b>重新出貨</b> → 再填寫<b>重新出貨表單</b>'],
+      ["",'內容物<b>有破損</b> → <b>直接做 96</b>']],
+   key:"無損才重出，有損直接 96"},
+];
+
+const QUIZ = [
+  {q:"配送中斷，但這件貨沒有 99 單，應該做什麼？", o:["做 99","做 96","直接重新出貨","請 CI 查"], a:1,
+   why:"有 99 做 99、沒有 99 就做 96 — 這是全題庫最常考的一句。"},
+  {q:"系統直接自動重複出貨，第一步是什麼？", o:["馬上 PDA 登記退貨","先抵達營地，再 PDA 登記退貨","重印面單","做 96"], a:1,
+   why:"貨還沒回營地不能登記退貨，順序是「先抵達營地 → 再登記退貨」。"},
+  {q:"司機拿退貨來、沒有 99，且已三次未交付，誰要印 99 單號？", o:["CI","FA","CL","司機自己"], a:2,
+   why:"流程是：司機 PDA 做「未交付」→ 再請 CL 印 99 單號。"},
+  {q:"查貨態查不到、該問的人都問過了，最後請誰查？", o:["CL","CI","FA","主管"], a:1,
+   why:"Q2 最後一步：都沒有就請 CI 查。"},
+  {q:"錯區的貨，哪兩種貨態可以再配送？", o:["配送中、配送完成","抵達營地、未交付","已回收、未繳回","破損、作廢"], a:1,
+   why:"題庫原文：查貨態「抵達營地、未交付」都可以再配送。"},
+  {q:"破損要拍幾張照片？第三張的重點是什麼？", o:["2 張，拍外箱","3 張，第 3 張要有破損位置","3 張，拍面單條碼","1 張，全景即可"], a:1,
+   why:"拍 3 張，第 3 張一定要有破損位置 — 這是責任判斷的依據。"},
+  {q:"破損流程中，貨態是「配送中」時要先做什麼？", o:["直接做 96","改為「抵達營地」","請 CL 印 99","重印面單"], a:1,
+   why:"配送中 → 改抵達營地 → 才能做登記退貨。"},
+  {q:"面單毀損導致掃不到，怎麼處理？", o:["更改營地","重印面單","查退貨單號走退貨","重複出貨"], a:1,
+   why:"四分流之一：面單毀損 → 重印面單。"},
+  {q:"下列哪一項「不是」FA 每日要填的 5 張表？", o:["棧板數量","重複出貨","已回收未繳回","員工出勤"], a:3,
+   why:"5 張表是：棧板數量、重複出貨、已回收未繳回、油量統計、Return R/T Tracking。"},
+  {q:"重新包裝時發現內容物已經破損，應該？", o:["照樣重新出貨","直接做 96","換新箱重出","先做 99"], a:1,
+   why:"無污損才重包重出；內容物有破損 → 直接做 96。"},
+];
+
+/* ---------------- tabs ---------------- */
+const tabs=[...document.querySelectorAll('.tab')];
+tabs.forEach(t=>t.onclick=()=>{
+  tabs.forEach(x=>x.setAttribute('aria-selected', x===t));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on', p.id===t.dataset.p));
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+/* ---------------- cards ---------------- */
+const state = JSON.parse(localStorage.getItem('kc_state')||'{}');
+function saveState(){ try{ localStorage.setItem('kc_state', JSON.stringify(state)); }catch(e){} }
+
+const host = document.getElementById('cards');
+QS.forEach(item=>{
+  const c = document.createElement('div');
+  c.className = 'card';
+  c.innerHTML = `
+    <div class="qhead"><div class="num">${item.n}</div>
+      <div class="qtxt"><span class="stage">${item.stage}</span>${item.q}</div></div>
+    <div class="answer">
+      <ul>${item.a.map(([_,t])=>`<li>${t}</li>`).join('')}</ul>
+      <div style="margin-top:11px;font-size:12.5px;color:#8a7f74;border-left:2px solid #e2c58c;padding-left:10px">
+        <b style="color:#6d635a">必記</b>：${item.key}</div>
+    </div>
+    <div class="ctl">
+      <button class="btn primary rv">看答案</button>
+      <button class="btn ghost ok">記住了</button>
+      <button class="btn ghost bad no">再練一次</button>
+      <span class="state"></span>
+    </div>`;
+  host.appendChild(c);
+  const rv=c.querySelector('.rv'), ok=c.querySelector('.ok'), bad=c.querySelector('.no'), st=c.querySelector('.state');
+  rv.onclick=()=>{ c.classList.toggle('open'); rv.textContent = c.classList.contains('open')?'收起答案':'看答案'; };
+  c.querySelector('.qhead').onclick=()=>{ c.classList.toggle('open'); rv.textContent = c.classList.contains('open')?'收起答案':'看答案'; };
+  ok.onclick=()=>{ state[item.n]='ok'; ok.classList.add('on'); bad.classList.remove('on'); st.textContent='已標記：熟了'; render(); };
+  bad.onclick=()=>{ state[item.n]='bad'; bad.classList.add('on'); ok.classList.remove('on'); st.textContent='已標記：要再練'; render(); };
+});
+
+function render(){
+  const done = QS.filter(i=>state[i.n]==='ok').length;
+  document.getElementById('bar').style.width = (done/QS.length*100)+'%';
+  document.getElementById('pct').textContent = done+' / '+QS.length;
+}
+QS.forEach(i=>{
+  const c = [...host.children][i.n-1];
+  if(state[i.n]==='ok'){ c.querySelector('.ok').classList.add('on'); c.querySelector('.state').textContent='已標記：熟了'; }
+  if(state[i.n]==='bad'){ c.querySelector('.bad').classList.add('on'); c.querySelector('.state').textContent='已標記：要再練'; }
+});
+render();
+
+/* ---------------- quiz ---------------- */
+const qhost=document.getElementById('quiz'); let score=0; const answered=new Set();
+QUIZ.forEach((item,qi)=>{
+  const d=document.createElement('div'); d.className='quizcard';
+  d.innerHTML=`<div class="qn">第 ${qi+1} 題</div><div class="qq">${item.q}</div>
+    <div class="opts"></div><div class="why">${item.why}</div>`;
+  const opts=d.querySelector('.opts');
+  item.o.forEach((txt,oi)=>{
+    const b=document.createElement('button'); b.className='opt';
+    b.innerHTML=`<span class="b">${'ABCD'[oi]}</span><span>${txt}</span>`;
+    b.onclick=()=>{
+      if(answered.has(qi)) return;
+      answered.add(qi);
+      [...opts.children].forEach(x=>x.disabled=true);
+      if(oi===item.a){ b.classList.add('right'); score++; }
+      else { b.classList.add('wrong'); opts.children[item.a].classList.add('right'); }
+      d.querySelector('.why').classList.add('on');
+      document.getElementById('sc').textContent=score;
+      document.getElementById('scb').textContent = score>=9?'很穩':score>=7?'可以':'再跑一輪';
+    };
+    opts.appendChild(b);
+  });
+  qhost.appendChild(d);
+});
+
+/* ---------------- flashcards ---------------- */
+const fc=document.getElementById('fc');
+let hard={}, onlyHard=false, list=[0,1,2,3,4,5,6], pos=0;
+function cur(){ return QS[list[pos]]; }
+function drawFC(){
+  const i=cur();
+  fc.classList.remove('flip');
+  document.getElementById('fctag').textContent='Q'+i.n+' · '+i.stage;
+  document.getElementById('fcq').textContent=i.q;
+  document.getElementById('fca').innerHTML=i.a.map(([_,t])=>`<li>${t}</li>`).join('');
+  document.getElementById('fidx').textContent=(pos+1)+' / '+list.length+(hard[i.n]?'  · 不熟':'');
+  document.getElementById('mark').classList.toggle('on', !!hard[i.n]);
+}
+fc.onclick=()=>fc.classList.toggle('flip');
+document.getElementById('next').onclick=()=>{ pos=(pos+1)%list.length; drawFC(); };
+document.getElementById('prev').onclick=()=>{ pos=(pos-1+list.length)%list.length; drawFC(); };
+document.getElementById('mark').onclick=()=>{ hard[cur().n]=!hard[cur().n]; drawFC(); };
+document.getElementById('onlyhard').onclick=(e)=>{
+  onlyHard=!onlyHard; e.currentTarget.textContent = onlyHard?'練全部 7 張':'只練不熟的';
+  const all=QS.map((q,i2)=>i2);
+  list = onlyHard ? all.filter(i2=>hard[QS[i2].n] || state[QS[i2].n]==='bad') : all;
+  if(onlyHard && !list.length){
+    alert('目前還沒有標記不熟的卡片，先按「這張不熟」或到②把不會的標成「再練一次」。');
+    onlyHard=false; list=all; e.currentTarget.textContent='只練不熟的';
+  }
+  pos=0; drawFC();
+};
+drawFC();
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'){document.getElementById('next').click();}
+  if(e.key==='ArrowLeft'){document.getElementById('prev').click();}
+  if(e.key===' '){e.preventDefault(); fc.classList.toggle('flip');}
+});
+</script>
+</body>
+</html>
